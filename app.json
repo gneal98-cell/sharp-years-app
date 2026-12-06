@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Sharp Years",
+    "slug": "sharp-years",
+    "scheme": "sharpyears",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#1f4fd1",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.gnrinnovations.sharpyears",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.gnrinnovations.sharpyears",
+      "adaptiveIcon": {
+        "backgroundColor": "#1f4fd1",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#1f4fd1"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#1f4fd1"
+        }
+      ]
+    ]
+  }
+}

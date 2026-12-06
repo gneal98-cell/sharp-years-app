@@ -1,0 +1,31 @@
+# Builds both apps in Expo's cloud and sends them to testers
+# (iPhone: TestFlight, Android: Google Play internal testing).
+# Runs when code is pushed to the `release` branch, so everyday changes on `main`
+# don't use up build credits.
+name: Build and send to testers
+
+on:
+  push:
+    branches: ['release']
+
+jobs:
+  build_ios:
+    type: build
+    params:
+      platform: ios
+      profile: production
+  build_android:
+    type: build
+    params:
+      platform: android
+      profile: production
+  submit_ios:
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+  submit_android:
+    needs: [build_android]
+    type: submit
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
