@@ -2,6 +2,7 @@
   "expo": {
     "name": "Sharp Years",
     "slug": "sharp-years",
+    "owner": "garyneal",
     "scheme": "sharpyears",
     "version": "1.0.0",
     "orientation": "portrait",
