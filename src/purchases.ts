@@ -19,6 +19,8 @@ export async function initPurchases(): Promise<{ prem: boolean | null; prices: {
   try {
     Purchases.configure({ apiKey: API_KEY });
     ready = true;
+    // Lets RevenueCat credit subscribers to the Apple Search Ads keyword that brought them.
+    if (Platform.OS === 'ios') Purchases.enableAdServicesAttributionTokenCollection().catch(() => {});
     const [info, offerings] = await Promise.all([Purchases.getCustomerInfo(), Purchases.getOfferings()]);
     offering = offerings.current;
     const m = offering?.monthly?.product.priceString;
