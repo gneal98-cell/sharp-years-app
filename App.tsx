@@ -35,8 +35,8 @@ export default function App() {
   useEffect(() => {
     (async () => {
       const [state, storedPrem] = await Promise.all([
-        AsyncStorage.getItem(STATE_KEY),
-        AsyncStorage.getItem(PREM_KEY),
+        AsyncStorage.getItem(STATE_KEY).catch(() => null),
+        AsyncStorage.getItem(PREM_KEY).catch(() => null),
       ]);
       const rc = await Promise.race([
         initPurchases(),
@@ -46,7 +46,13 @@ export default function App() {
       if (rc.prem != null) AsyncStorage.setItem(PREM_KEY, rc.prem ? '1' : '0');
       setBoot({ state, prem, prices: rc.prices });
       if (state) syncReminders(JSON.parse(state)).catch(() => {});
-    })();
+    })().catch(() => setBoot({ state: null, prem: false, prices: null }));
+  }, []);
+
+  // Safety net: never leave the splash screen up, even if the game page fails to report ready.
+  useEffect(() => {
+    const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 8000);
+    return () => clearTimeout(t);
   }, []);
 
   const inject = useCallback((js: string) => web.current?.injectJavaScript(`${js};true;`), []);
@@ -142,6 +148,7 @@ export default function App() {
 
   const native = JSON.stringify({ platform: Platform.OS, state: boot.state, prem: boot.prem, prices: boot.prices });
   const before = `window.SY_NATIVE=${native};true;`;
+  const html = GAME_HTML.replace('<head>', `<head><script>window.SY_NATIVE=${native.replace(/</g, '\\u003c')};</script>`);
 
   return (
     <SafeAreaProvider>
@@ -151,7 +158,7 @@ export default function App() {
         <WebView<{}>
           ref={web}
           style={[styles.fill, { backgroundColor: bg }]}
-          source={{ html: GAME_HTML, baseUrl: 'https://app.sharpyearsapp.com/' }}
+          source={{ html, baseUrl: 'https://app.sharpyearsapp.com/' }}
           originWhitelist={['*']}
           injectedJavaScriptBeforeContentLoaded={before}
           onMessage={onMessage}
@@ -168,6 +175,7 @@ export default function App() {
           onContentProcessDidTerminate={() => web.current?.reload()}
           onRenderProcessGone={() => web.current?.reload()}
           onError={() => SplashScreen.hideAsync().catch(() => {})}
+          onLoadEnd={() => setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 1500)}
         />
       </SafeAreaView>
     </SafeAreaProvider>

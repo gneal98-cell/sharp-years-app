@@ -46,7 +46,8 @@
           "icon": "./assets/notification-icon.png",
           "color": "#1f4fd1"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {
