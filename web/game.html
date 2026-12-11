@@ -171,6 +171,9 @@ let S={lvl:{spot:1,math:1,pairs:1,words:1,seq:1,color:1},hist:[],days:{},set:{si
 const NV=window.SY_NATIVE||null,post=m=>{try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}};
 try{const s=JSON.parse((NV&&NV.state)||localStorage.getItem(K));if(s)S=Object.assign(S,s)}catch(e){}
 if(NV&&NV.prem!=null)S.prem=!!NV.prem;
+// TEMPORARY tester unlock for pre-launch testing. Remove before public launch.
+const TEST_CODE='SYTEST-4719',TEST_END=new Date(2027,0,31,23,59,59).getTime(),testerOn=()=>S.tst===1&&Date.now()<TEST_END;
+if(testerOn())S.prem=true;
 if(S.set.rem===undefined)S.set.rem='17';
 S.lvl=Object.assign({spot:1,math:1,pairs:1,words:1,seq:1,color:1},S.lvl);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}post({type:'save',state:S})};
@@ -340,7 +343,7 @@ function vPremium(limit,msg){
  if($('#rst'))$('#rst').onclick=()=>{$('#rst').textContent='Checking…';post({type:'restore'})};
  main.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();post({type:'open',url:a.dataset.url})});
 }
-window.syPremium=(on,msg)=>{S.prem=!!on;save();if(!W&&document.querySelector('.tabs [aria-current]')?.dataset.v==='premium')vPremium(false,msg)};
+window.syPremium=(on,msg)=>{S.prem=!!on||testerOn();save();if(!W&&document.querySelector('.tabs [aria-current]')?.dataset.v==='premium')vPremium(false,msg)};
 function go(v,flag){post({type:'ui',tabs:true});clearT();onKey=onKeyUp=null;document.body.classList.remove('ingame');W=null;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({today:vToday,progress:vProgress,trophies:vTrophies,premium:vPremium})[v](flag);scrollTo(0,0)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
@@ -637,6 +640,7 @@ function openSettings(focus){let armed=false;const ov=document.createElement('di
   <div><p style="margin:0 0 .4rem">Text size</p><div class="seg"><button data-s="l" aria-pressed="${S.set.size==='l'}">Large</button><button data-s="xl" aria-pressed="${S.set.size==='xl'}">Extra large</button></div></div>
   <div><p style="margin:0 0 .4rem">Countdown timer in Mental Math (5 seconds at level 1, plus 5 for each level)</p><div class="seg"><button data-t="1" aria-pressed="${S.set.mt!==false}">On</button><button data-t="0" aria-pressed="${S.set.mt===false}">Off</button></div></div>
   <div><p style="margin:0 0 .4rem">Sounds</p><div class="seg">${[[0,'Off'],[1,'Soft'],[2,'Med'],[3,'Loud']].map(([v,l])=>`<button data-vol="${v}" aria-pressed="${(S.set.snd===false?0:(S.set.vol??1))===v}">${l}</button>`).join('')}</div><p class="fine" style="margin:.4rem 0 0">Your phone’s volume buttons also control how loud sounds play.</p></div>
+  ${Date.now()<TEST_END?`<div id="tstset"><p style="margin:0 0 .4rem">Tester code</p>${testerOn()?'<p class="flag ok" style="margin:0">Tester access is on. Premium is unlocked through Jan 31.</p>':`<div style="display:flex;gap:.5rem"><input id="tcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" style="flex:1;min-height:56px;font:inherit;padding:0 1rem;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><button class="btn" id="tcgo">Apply</button></div><p class="fine" id="tcmsg" style="margin:.4rem 0 0">Only for people testing Sharp Years before launch.</p>`}</div>`:''}
   <div id="remset"><p style="margin:0 0 .4rem">Daily reminder</p><div class="seg nw">${[['','Off'],['9','9 AM'],['12','Noon'],['17','5 PM'],['19','7 PM']].map(([v,l])=>`<button data-rem="${v}" aria-pressed="${v===''?!S.set.rem:S.set.rem===v}">${l}</button>`).join('')}</div>
   ${S.set.rem?`<p style="margin:.8rem 0 .4rem">Streak saver: an extra nudge at 8 p.m. if you haven’t played yet</p><div class="seg"><button data-ss="1" aria-pressed="${S.set.ss!==false}">On</button><button data-ss="0" aria-pressed="${S.set.ss===false}">Off</button></div>
   <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="pv1" style="min-height:48px">${NV?'Send a test reminder':'Preview reminder'}</button>${S.set.ss!==false&&!NV?'<button class="btn ghost" id="pv2" style="min-height:48px">Preview streak saver</button>':''}</div>`:''}
@@ -646,6 +650,7 @@ function openSettings(focus){let armed=false;const ov=document.createElement('di
   ov.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.set.size=b.dataset.s;applySize();save();draw()});
   ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.set.mt=b.dataset.t==='1';save();draw()});
   ov.querySelectorAll('[data-vol]').forEach(b=>b.onclick=()=>{S.set.vol=+b.dataset.vol;S.set.snd=S.set.vol>0;save();draw();snd('good')});
+  const tg=ov.querySelector('#tcgo');if(tg)tg.onclick=()=>{const v=(ov.querySelector('#tcode').value||'').trim().toUpperCase();if(v===TEST_CODE&&Date.now()<TEST_END){S.tst=1;S.prem=true;save();draw()}else{ov.querySelector('#tcmsg').textContent='That code didn’t work. Check it and try again.'}};
   ov.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{S.set.rem=b.dataset.rem||null;save();draw()});
   ov.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{S.set.ss=b.dataset.ss==='1';save();draw()});
   ov.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();post({type:'open',url:a.dataset.url})});
