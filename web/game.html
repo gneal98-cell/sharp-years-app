@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f6ff,#0b1330);--ink:light-dark(#0f1a3a,#eef2ff);--card:light-dark(#fff,#152150);--line:light-dark(#d6deef,#2b3a72);--muted:light-dark(#4b5677,#a9b4d8);--blue:light-dark(#1f4fd1,#3a63e0);--coral:#ff6b4a;--sun:#ffc93c;--good:light-dark(#167a4c,#4fd08f);--bad:light-dark(#b8321f,#ff8a73)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{font-size:18px}html[data-size=xl]{font-size:21px}
+html{font-size:18px}@media (min-width:700px){html{font-size:22px}}@media (min-width:1000px){html{font-size:24px}.app,.tabs div{max-width:900px}}html[data-size=xl]{font-size:21px}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.btn,.key,.eq,.big-n,b{font-family:Lexend,system-ui,sans-serif}
 h1{font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.1;margin:0 0 .4rem;text-wrap:balance}h2{font-size:1.2rem;margin:1.6rem 0 .7rem}
@@ -128,9 +128,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:.6rem .4rem;border-botto
 .tp.sel{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}.tp.lift .pz,.tp.no .pz{opacity:.3}
 .pz{display:grid}.pz i{display:block;border-radius:4px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .drag{position:fixed;left:0;top:0;pointer-events:none;z-index:20;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
-.pwrap{display:flex;justify-content:center}#pc{width:min(100%,360px,max(220px,calc((100svh - 400px)*.62)));aspect-ratio:360/580;touch-action:none;display:block;border-radius:22px}
+.pwrap{display:flex;justify-content:center}#pc{width:min(100%,560px,max(220px,calc((100svh - 22rem)*.62)));aspect-ratio:360/580;touch-action:none;display:block;border-radius:22px}
 .flips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-width:400px;margin:0 auto}
-.flip{min-height:76px;border-radius:18px;border:0;background:var(--sun);color:#1b1400;font:700 1.2rem Lexend,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}.flip.on{background:#e8ad00;transform:scale(.97)}
+.flip{min-height:76px;white-space:nowrap;padding:0 .8rem;border-radius:18px;border:0;background:var(--sun);color:#1b1400;font:700 1.2rem Lexend,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}.flip.on{background:#e8ad00;transform:scale(.97)}
 .lt{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;max-width:340px;margin:0 auto}
 .lt button{aspect-ratio:1;border-radius:16px;border:2px solid var(--line);background:var(--card);font:700 1.1rem Lexend,sans-serif;color:var(--ink);transition:background .15s,transform .15s}
 .lt button.on{background:var(--sun);border-color:var(--sun);transform:scale(1.06)}.lt button.ok{background:var(--blue);border-color:var(--blue);color:#fff}.lt button.no{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -585,7 +585,7 @@ function gPin(st){
  <p class="q" id="pq" style="min-height:2.6em;margin:.4rem 0;font-size:1rem">Press either button to launch the ball.</p>
  <div class="flips"><button class="flip" id="fl">Left flipper</button><button class="flip" id="fr">Right flipper</button></div>
  <p class="tip">Keep your eye on the ball and flip just before it reaches a flipper. Hit the glowing bumper for 50 points. Light every star to clear the level: each new level moves the bumpers and changes the stars. You can also tap the left or right half of the table, or use the arrow keys.</p>`;
- const cv=$('#pc'),cx=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cx.scale(dpr,dpr);
+ const cv=$('#pc'),cx=cv.getContext('2d'),dpr=Math.min(4,(window.devicePixelRatio||1)*(innerWidth>=700?1.6:1));cv.width=W*dpr;cv.height=H*dpr;cx.scale(dpr,dpr);
  const segs=[[70,0,290,0],[0,70,70,0],[290,0,360,70],[0,70,0,420],[360,70,360,420],[0,420,84,492],[360,420,276,492]];
  const LV=[
   {b:[[105,180,24],[255,180,24],[180,275,24]],s:[[48,140],[312,140],[180,70],[52,340],[308,340]]},

@@ -10,11 +10,12 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#1f4fd1",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.gnrinnovations.sharpyears",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "requireFullScreen": true
     },
     "android": {
       "package": "com.gnrinnovations.sharpyears",
