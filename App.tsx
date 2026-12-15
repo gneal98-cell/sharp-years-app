@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import * as SplashScreen from 'expo-splash-screen';
+import * as StoreReview from 'expo-store-review';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, Linking, Platform, StyleSheet, useColorScheme } from 'react-native';
@@ -138,6 +139,12 @@ export default function App() {
           break;
         case 'exit':
           BackHandler.exitApp();
+          break;
+        case 'rate':
+          // Asks the store for its own rating prompt; the store decides whether to show it.
+          StoreReview.isAvailableAsync()
+            .then((ok) => (ok ? StoreReview.requestReview() : undefined))
+            .catch(() => {});
           break;
       }
     },

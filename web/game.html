@@ -63,7 +63,7 @@ main{padding:0 1rem 8rem}
 </style>
 
 <style>
-.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin:.4rem 0 1rem}.ghead p{margin:0;color:var(--muted)}
+.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin:.4rem 0 1rem}.ghead p{margin:0;color:var(--muted)}.lvlink{background:none;border:0;padding:.35rem 0;margin-top:.15rem;font:inherit;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}.lvstep{display:flex;align-items:center;gap:1.2rem;margin:.4rem 0}.lvstep .btn{width:64px;height:64px;font-size:2rem;padding:0;border-radius:50%}.lvstep output{display:grid;font-size:2.6rem;font-weight:700;min-width:3.5ch;line-height:1}.lvstep output small{font-size:.9rem;font-weight:400;color:var(--muted)}
 .howto{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.3rem;text-align:center}
 .board{display:block;width:min(100%,360px);margin:0 auto;color:var(--ink)}
 .ln{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:4 8}.sh{fill:var(--coral)}.st{fill:var(--blue)}.ds{fill:var(--muted);opacity:.75}
@@ -119,7 +119,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:.6rem .4rem;border-botto
 .steps{text-align:left;padding-left:1.4rem;margin:.6rem 0}.steps li{margin:.5rem 0}
 .tip{text-align:left;background:var(--bg);border-left:4px solid var(--sun);padding:.6rem .8rem;border-radius:10px;margin:.6rem 0}
 .gcard:disabled{opacity:.6;cursor:default}
-.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;max-width:400px;margin:-.4rem auto .5rem;text-align:center}.bstats b{display:block;font-size:1.6rem;line-height:1.1}.bstats span{font-size:.85rem;color:var(--muted)}
+.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;max-width:400px;margin:-.4rem auto .5rem;text-align:center}.bstats b{display:block;font-size:1.6rem;line-height:1.1}.bstats.b4{grid-template-columns:repeat(4,minmax(0,1fr))}.bstats.b4 b{font-size:1.35rem}.bstats span{font-size:.85rem;color:var(--muted)}
 .bgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;width:min(100%,400px,max(260px,calc(100svh - 420px)));margin:0 auto;padding:6px;background:var(--line);border-radius:16px;touch-action:none}
 .bc{aspect-ratio:1;border-radius:5px;background:var(--card)}.bc.f{background:var(--pc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .bc.pv{background:color-mix(in srgb,var(--pc) 45%,var(--card))}.bc.clr{animation:pop .38s ease-out}@keyframes pop{50%{transform:scale(1.15);background:#fff}}
@@ -175,7 +175,7 @@ if(NV&&NV.prem!=null)S.prem=!!NV.prem;
 const TEST_CODE='SYTEST-4719',TEST_END=new Date(2027,0,31,23,59,59).getTime(),testerOn=()=>S.tst===1&&Date.now()<TEST_END;
 if(testerOn())S.prem=true;
 if(S.set.rem===undefined)S.set.rem='17';
-S.lvl=Object.assign({spot:1,math:1,pairs:1,words:1,seq:1,color:1},S.lvl);
+S.lvl=Object.assign({spot:1,math:1,pairs:1,words:1,seq:1,color:1},S.lvl);S.lvd=Object.assign({},S.lvl,S.lvd||{});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}post({type:'save',state:S})};
 const pad=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dstr(new Date()),doneToday=()=>S.days[today()]||[];
@@ -214,7 +214,7 @@ function celebrate(o,cb){snd('cheer');const ov=document.createElement('div');ov.
 
 /* ---------- trophies ---------- */
 const hot=()=>{let n=0;for(const h of S.hist){if(h.s/h.o>=.8)n++;else break}return n};
-const maxL=()=>Math.max(...ALL.map(g=>S.lvl[g])),minL=()=>Math.min(...ALL.map(g=>S.lvl[g]));
+const maxL=()=>Math.max(...ALL.map(g=>S.lvd[g]||1)),minL=()=>Math.min(...ALL.map(g=>S.lvd[g]||1));
 const todayDone=()=>doneToday().filter(g=>todayOrder().includes(g));
 const actWeek=()=>[...Array(7)].filter((_,k)=>{const d=new Date();d.setDate(d.getDate()-k);return(S.days[dstr(d)]||[]).length}).length;
 const T=[
@@ -241,7 +241,7 @@ const T=[
  {id:'bonus',grp:'Milestones',tier:'b',t:'B',n:'Bonus Round',d:'Unlock and finish a bonus game',p:()=>[((S.bonus&&S.bonus.plays)||0)+((S.pin&&S.pin.plays)||0),1]},
  {id:'variety',grp:'Milestones',tier:'s',t:'2',n:'Variety Player',d:'Finish a game of both bonus games',u:'bonus games',p:()=>[((S.bonus&&S.bonus.plays)?1:0)+((S.pin&&S.pin.plays)?1:0),2]},
  {id:'pin1k',grp:'Skill',tier:'s',t:'1000',n:'Bumper Pro',d:'Score 1,000 points in one game of Bumper Bounce',u:'points',p:()=>[(S.pin&&S.pin.best)||0,1000]},
- {id:'stars',grp:'Skill',tier:'g',t:'5',n:'Star Collector',d:'Light all 5 stars in Bumper Bounce',p:()=>[S.pin&&S.pin.allStars?1:0,1]},
+ {id:'stars',grp:'Skill',tier:'g',t:'5',n:'Star Collector',d:'Clear a level in Bumper Bounce by lighting every star',p:()=>[S.pin&&S.pin.allStars?1:0,1]},
  {id:'lines',grp:'Skill',tier:'s',t:'25',n:'Line Clearer',d:'Clear 25 lines in Block Fit',u:'lines',p:()=>[(S.bonus&&S.bonus.lines)||0,25]},
  {id:'b200',grp:'Skill',tier:'g',t:'200',n:'Master Builder',d:'Score 200 points in one game of Block Fit',u:'points',p:()=>[(S.bonus&&S.bonus.best)||0,200]},
  {id:'g250',grp:'Milestones',tier:'g',t:'250',n:'250 Games',d:'Play 250 games',u:'games',p:()=>[S.games||S.hist.length,250]}];
@@ -330,9 +330,9 @@ function vProgress(){
 }
 let plan='y';
 function vPremium(limit,msg){
- const pr=(NV&&NV.prices)||{m:'$3.99',y:'$40'},store=NV&&NV.platform==='android'?'Google Play':'Apple ID';
+ const pr=(NV&&NV.prices)||{m:'$3.99',y:'$29.99'},store=NV&&NV.platform==='android'?'Google Play':'Apple ID';
  main.innerHTML=`<h1>Sharp Years Premium</h1>${limit?'<p class="flag">You’ve played your 2 free games for today. Premium opens all six games, every day.</p>':''}${S.prem?`<p class="flag ok">Premium is on${NV?'':' (demo)'}. Thank you!</p>`:''}${msg?`<p class="flag">${msg}</p>`:''}
- <div class="plans"><button class="plan${plan==='m'?' sel':''}" data-p="m"><span>Monthly</span><b>${pr.m}</b><small>per month</small></button><button class="plan${plan==='y'?' sel':''}" data-p="y"><em>Save 16%</em><span>Yearly</span><b>${pr.y}</b><small>per year</small></button></div>
+ <div class="plans"><button class="plan${plan==='m'?' sel':''}" data-p="m"><span>Monthly</span><b>${pr.m}</b><small>per month</small></button><button class="plan${plan==='y'?' sel':''}" data-p="y"><em>Save 37%</em><span>Yearly</span><b>${pr.y}</b><small>per year</small></button></div>
  <ul class="perks"><li>All six games, every day</li><li>Levels that adjust to you in every game</li><li>Your full progress history</li><li>Cancel anytime</li></ul>
  ${NV?(S.prem?'':`<button class="btn big" id="buy">Start Premium</button>`)+`<button class="btn ghost" id="rst" style="width:100%;margin-top:.7rem">Restore purchases</button>
  <p class="fine">Payment is charged to your ${store} account. The subscription renews automatically at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your ${store} account settings.</p>
@@ -353,10 +353,18 @@ function startGame(g,wk){
  if(!G[g].sk.startsWith('Bonus')&&!S.prem&&!d.includes(g)&&d.length>=2)return go('premium',true);
  document.querySelectorAll('.ov').forEach(o=>o.remove());
  clearT();onKey=onKeyUp=null;W={g,wk};document.body.classList.add('ingame');post({type:'ui',tabs:false});scrollTo(0,0);
- main.innerHTML=`<div class="ghead"><div><h1>${G[g].n}</h1><p id="step">${G[g].sk.startsWith('Bonus')?'Bonus game':'Level '+S.lvl[g]}</p></div><button class="btn ghost" id="quit">Quit</button></div><div id="stage"></div>`;
- $('#quit').onclick=()=>go('today');
+ const bon=G[g].sk.startsWith('Bonus');
+ main.innerHTML=`<div class="ghead"><div><h1>${G[g].n}</h1><p id="step">${bon?'Bonus game':'Level '+S.lvl[g]}</p>${bon?'':'<button class="lvlink" id="lvb">Change level</button>'}</div><button class="btn ghost" id="quit">Quit</button></div><div id="stage"></div>`;
+ $('#quit').onclick=()=>go('today');if(!bon)$('#lvb').onclick=()=>lvPick(g);
  ({spot:gSpot,math:gMath,pairs:gPairs,words:gWords,seq:gSeq,color:gColor,blocks:gBlocks,pin:gPin})[g]($('#stage'));
 }
+function lvPick(g){let v=S.lvl[g];const ov=document.createElement('div');ov.className='ov';
+ const draw=()=>{ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Choose a level" style="text-align:center;justify-items:center"><h2 style="margin:0">Choose a level</h2><p style="margin:0">${G[g].n} has 12 levels. Higher levels are harder.</p>
+ <div class="lvstep"><button class="btn ghost" id="lvm" aria-label="Easier level"${v<=1?' disabled':''}>−</button><output aria-live="polite"><small>Level</small>${v}</output><button class="btn ghost" id="lvp" aria-label="Harder level"${v>=12?' disabled':''}>+</button></div>
+ <button class="btn big" id="lvgo">Play level ${v}</button><button class="btn ghost" id="lvx" style="width:100%">Cancel</button><p class="fine" style="margin:0">After this game, the level adjusts to how you did, as usual.</p></div>`;
+  ov.querySelector('#lvm').onclick=()=>{v=Math.max(1,v-1);snd('tap');draw()};ov.querySelector('#lvp').onclick=()=>{v=Math.min(12,v+1);snd('tap');draw()};
+  ov.querySelector('#lvx').onclick=()=>ov.remove();ov.querySelector('#lvgo').onclick=()=>{ov.remove();S.lvl[g]=v;save();startGame(g,W&&W.wk)}};
+ draw();document.body.appendChild(ov)}
 function bonusPop(){const ov=document.createElement('div');ov.className='ov';
  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Bonus games unlocked" style="text-align:center;justify-items:center"><svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="50" width="30" height="30" rx="5" fill="#ff6b4a"/><rect x="45" y="50" width="30" height="30" rx="5" fill="#1f4fd1"/><rect x="45" y="15" width="30" height="30" rx="5" fill="#1f4fd1"/><rect x="80" y="50" width="30" height="30" rx="5" fill="#e0a100"/></svg>
  <h2 style="margin:0">Bonus games unlocked!</h2><p style="margin:0">You’ve finished 2 games today. Take a fun break with one of these:</p>
@@ -366,13 +374,15 @@ function bonusPop(){const ov=document.createElement('div');ov.className='ov';
 const praise=r=>r>=.9?'Excellent work':r>=.7?'Well done':r>=.5?'Good effort':'Every round counts';
 function finish(g,score,of,up){
  clearT();onKey=null;
- const old=S.lvl[g];S.lvl[g]=Math.max(1,Math.min(12,old+up));const t=today(),last=S.hist[0]&&S.hist[0].d;
+ const old=S.lvl[g];S.lvl[g]=Math.max(1,Math.min(12,old+up));if(up>0)S.lvd[g]=Math.max(S.lvd[g]||1,S.lvl[g]);const t=today(),last=S.hist[0]&&S.hist[0].d;
  if(last&&(new Date(t+'T12:00')-new Date(last+'T12:00'))/864e5>=4)S.back=true;
  if(new Date().getHours()<9)S.early=true;
  S.days[t]=S.days[t]||[];if(!S.days[t].includes(g))S.days[t].push(g);
  const prev=S.hist.find(h=>h.g===g),r=score/of,imp=!!prev&&r>prev.s/prev.o&&old>=(prev.lv||1),pb=imp&&!S.hist.some(h=>h.g===g&&h.s/h.o>=r);
  S.games=(S.games||S.hist.length)+1;S.hist.unshift({d:t,g,s:score,o:of,lv:old});S.hist=S.hist.slice(0,200);
- const nw=checkT();save();
+ const nw=checkT();
+ if(!S.rated&&doneToday().length>=4&&Object.values(S.days).filter(x=>x.length>=4).length>=3){S.rated=1;if(NV)setTimeout(()=>post({type:'rate'}),2500)}
+ save();
  const d=doneToday(),next=W&&W.wk?todayOrder().find(x=>!d.includes(x)):null;
  const lm=up>0?`Level ${old} → ${S.lvl[g]}. Next time will be a little harder.`:up<0&&old>1?`Level ${old} → ${S.lvl[g]}. We’ll ease off a little next time.`:`Staying at level ${S.lvl[g]}, a good level to practise.`;
  $('#step').textContent='Finished';
@@ -569,16 +579,24 @@ function gBlocks(st){
 /* ---------- Bumper Bounce (bonus pinball) ---------- */
 function gPin(st){
  const W=360,H=580,best=(S.pin&&S.pin.best)||0,GR=.15,SUB=4,LEN=70,REST=.5,UPA=-.45;
- $('#step').textContent='Bonus game · 3 balls';
- st.innerHTML=`<div class="bstats"><div><b id="psc">0</b><span>Score</span></div><div><b id="pbl">3</b><span>Balls left</span></div><div><b>${best}</b><span>Your best</span></div></div>
+ $('#step').textContent='Bonus game · Level 1';
+ st.innerHTML=`<div class="bstats b4"><div><b id="psc">0</b><span>Score</span></div><div><b id="pbl">3</b><span>Balls left</span></div><div><b id="plv">1</b><span>Level</span></div><div><b>${best}</b><span>Your best</span></div></div>
  <div class="pwrap"><canvas id="pc" aria-label="Pinball table"></canvas></div>
  <p class="q" id="pq" style="min-height:2.6em;margin:.4rem 0;font-size:1rem">Press either button to launch the ball.</p>
  <div class="flips"><button class="flip" id="fl">Left flipper</button><button class="flip" id="fr">Right flipper</button></div>
- <p class="tip">Keep your eye on the ball and flip just before it reaches a flipper. Hit the glowing bumper for 50 points, and light all 5 stars for a 100-point bonus. You can also tap the left or right half of the table, or use the arrow keys.</p>`;
+ <p class="tip">Keep your eye on the ball and flip just before it reaches a flipper. Hit the glowing bumper for 50 points. Light every star to clear the level: each new level moves the bumpers and changes the stars. You can also tap the left or right half of the table, or use the arrow keys.</p>`;
  const cv=$('#pc'),cx=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cx.scale(dpr,dpr);
  const segs=[[70,0,290,0],[0,70,70,0],[290,0,360,70],[0,70,0,420],[360,70,360,420],[0,420,84,492],[360,420,276,492]];
- const bump=[{x:105,y:180,r:24},{x:255,y:180,r:24},{x:180,y:275,r:24}],flash=[0,0,0];let glow=rnd(3);
- const stars=[[48,140],[312,140],[180,70],[52,340],[308,340]].map(([x,y])=>({x,y,on:false}));
+ const LV=[
+  {b:[[105,180,24],[255,180,24],[180,275,24]],s:[[48,140],[312,140],[180,70],[52,340],[308,340]]},
+  {b:[[90,150,24],[270,150,24],[180,230,24]],s:[[180,90],[60,260],[300,260],[180,345]]},
+  {b:[[180,130,24],[110,250,24],[250,250,24]],s:[[60,110],[300,110],[180,200],[40,330],[320,330],[180,350]]},
+  {b:[[110,140,22],[250,140,22],[110,280,22],[250,280,22]],s:[[180,80],[180,210],[45,210],[315,210],[180,350],[50,365],[310,365]]},
+  {b:[[120,200,30],[240,200,30],[180,320,18]],s:[[180,80],[60,110],[300,110],[180,200],[45,300],[315,300],[115,375],[245,375]]}];
+ let lvl=1,bump,flash,glow,stars;
+ function setLv(n){const L=LV[(n-1)%LV.length];lvl=n;bump=L.b.map(([x,y,r])=>({x,y,r}));flash=bump.map(()=>0);glow=rnd(bump.length);stars=L.s.map(([x,y])=>({x,y,on:false}));
+  $('#plv').textContent=n;$('#step').textContent='Bonus game · Level '+n}
+ setLv(1);
  const FL=[{px:86,py:494,s:1,a:REST,up:false,vx:0,vy:0},{px:274,py:494,s:-1,a:REST,up:false,vx:0,vy:0}];
  const tip=f=>[f.px+f.s*LEN*Math.cos(f.a),f.py+LEN*Math.sin(f.a)];
  let ball=null,balls=3,score=0,saveUntil=0,saved=false,waiting=true,done=false;
@@ -587,7 +605,7 @@ function gPin(st){
  function launch(again){ball={x:150+rnd(60),y:30,vx:(Math.random()-.5)*2.5,vy:1};waiting=false;if(!again){saved=false;saveUntil=performance.now()+6000;msg('Ball saver is on for a few seconds.')}}
  function drain(){ball=null;if(!saved&&performance.now()<saveUntil){saved=true;msg('Ball saved! Here it comes again.',true);return later(()=>launch(true),900)}
   balls--;$('#pbl').textContent=balls;if(balls<=0){done=true;msg('Last ball gone.');return later(end,1000)}waiting=true;msg(`Ball lost. ${balls} left. Press a button to launch the next one.`)}
- function hitB(k){flash[k]=14;if(k===glow){add(50,'Glowing bumper! +50');let n;do n=rnd(3);while(n===glow);glow=n}else add(10)}
+ function hitB(k){flash[k]=14;if(k===glow){add(50,'Glowing bumper! +50');let n;do n=rnd(bump.length);while(n===glow);glow=n}else add(10)}
  function seg(ax,ay,bx,by,rad,e,vfx,vfy){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((ball.x-ax)*dx+(ball.y-ay)*dy)/(dx*dx+dy*dy))),px=ax+t*dx,py=ay+t*dy;
   let nx=ball.x-px,ny=ball.y-py;const d=Math.hypot(nx,ny),R=9+rad;if(d>=R||d===0)return;nx/=d;ny/=d;ball.x=px+nx*R;ball.y=py+ny*R;
   const vn=(ball.vx-t*vfx)*nx+(ball.vy-t*vfy)*ny;if(vn<0){ball.vx-=(1+e)*vn*nx;ball.vy-=(1+e)*vn*ny}}
@@ -600,7 +618,8 @@ function gPin(st){
   bump.forEach((b,k)=>{const dx=ball.x-b.x,dy=ball.y-b.y,d=Math.hypot(dx,dy);if(d>=b.r+9||!d)return;const nx=dx/d,ny=dy/d;ball.x=b.x+nx*(b.r+9);ball.y=b.y+ny*(b.r+9);
    const vn=ball.vx*nx+ball.vy*ny;if(vn<0){ball.vx-=2*vn*nx;ball.vy-=2*vn*ny;const sp=Math.hypot(ball.vx,ball.vy),ns=Math.max(sp,7.5);ball.vx*=ns/sp;ball.vy*=ns/sp;hitB(k)}});
   stars.forEach(z=>{if(z.on||Math.hypot(ball.x-z.x,ball.y-z.y)>20)return;z.on=true;add(25,'Star lit! +25');
-   if(stars.every(q=>q.on)){add(100,'All 5 stars lit! +100');S.pin=S.pin||{best:0,plays:0};S.pin.allStars=true;later(()=>stars.forEach(q=>q.on=false),1500)}});
+   if(stars.every(q=>q.on)&&!stars.cleared){stars.cleared=true;const bonus=100*lvl;add(bonus,`Level ${lvl} cleared! +${bonus}`);snd('done');S.pin=S.pin||{best:0,plays:0};S.pin.allStars=true;S.pin.lvl=Math.max(S.pin.lvl||1,lvl+1);
+    later(()=>{if(done)return;setLv(lvl+1);msg(`Level ${lvl}: new layout, ${stars.length} stars to light.`,true)},1500)}});
   const sp=Math.hypot(ball.vx,ball.vy);if(sp>15){ball.vx*=15/sp;ball.vy*=15/sp}
   if(ball.y>H+20)drain()}
  function starPath(x,y,r){cx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;cx.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}cx.closePath()}
@@ -625,7 +644,7 @@ function gPin(st){
  onKey=e=>{const i=keyI(e);if(i<0||e.repeat)return;e.preventDefault();press(i,true)};onKeyUp=e=>{const i=keyI(e);if(i>=0)press(i,false)};
  function end(){S.pin=S.pin||{best:0,plays:0};S.pin.plays=(S.pin.plays||0)+1;const nb=score>(S.pin.best||0),lp=S.pin.last;if(nb)S.pin.best=score;S.pin.last=score;const nw=checkT();save();onKey=onKeyUp=null;
   $('#step').textContent='Game over';
-  st.innerHTML=`<div class="result"><p class="big-n">${score}</p><h2>${nb?'New best score!':'Nice playing'}</h2><p>Your best score is ${S.pin.best}.</p>${newT(nw)}<button class="btn big" id="ag">Play again</button><button class="btn ghost" id="hm">Back to today</button></div>`;
+  st.innerHTML=`<div class="result"><p class="big-n">${score}</p><h2>${nb?'New best score!':'Nice playing'}</h2><p>You reached level ${lvl}. Your best score is ${S.pin.best}.</p>${newT(nw)}<button class="btn big" id="ag">Play again</button><button class="btn ghost" id="hm">Back to today</button></div>`;
   $('#ag').onclick=()=>startGame('pin');$('#hm').onclick=()=>go('today');
   if(lp!=null&&score>lp)celebrate({title:nb?'New best score!':'You beat your last score!',from:lp,to:score,sub:'Bumper Bounce'});else snd(nw.length?'trophy':'done')}
  frame();
@@ -655,7 +674,7 @@ function openSettings(focus){let armed=false;const ov=document.createElement('di
   ov.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{S.set.ss=b.dataset.ss==='1';save();draw()});
   ov.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();post({type:'open',url:a.dataset.url})});
   if(ov.querySelector('#pv1'))ov.querySelector('#pv1').onclick=()=>NV?(post({type:'testNotif',body:remMsg(false)}),ov.querySelector('#pv1').textContent='Test sent: arrives in 5 seconds'):notifPreview(false);if(ov.querySelector('#pv2'))ov.querySelector('#pv2').onclick=()=>notifPreview(true);
-  ov.querySelector('#rs').onclick=()=>{if(!armed){armed=true;return draw()}S.lvl={spot:1,math:1,pairs:1,words:1,seq:1,color:1};S.hist=[];S.days={};S.tro={};S.games=0;S.early=S.back=false;S.bonus=null;S.pin=null;S.bo=null;save();ov.remove();go('today')};
+  ov.querySelector('#rs').onclick=()=>{if(!armed){armed=true;return draw()}S.lvl={spot:1,math:1,pairs:1,words:1,seq:1,color:1};S.lvd={...S.lvl};S.hist=[];S.days={};S.tro={};S.games=0;S.early=S.back=false;S.bonus=null;S.pin=null;S.bo=null;save();ov.remove();go('today')};
   ov.querySelector('#cl').onclick=()=>{ov.remove();if(!W)go(document.querySelector('.tabs [aria-current]')?.dataset.v||'today')}};
  draw();ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov);if(focus==='rem')ov.querySelector('#remset').scrollIntoView({block:'center'})}
 
