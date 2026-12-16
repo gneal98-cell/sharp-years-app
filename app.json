@@ -15,7 +15,11 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "requireFullScreen": true
+      "requireFullScreen": true,
+      "entitlements": {
+        "com.apple.developer.icloud-container-identifiers": [],
+        "com.apple.developer.ubiquity-kvstore-identifier": "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
+      }
     },
     "android": {
       "package": "com.gnrinnovations.sharpyears",

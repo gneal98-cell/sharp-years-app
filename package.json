@@ -29,7 +29,8 @@
     "web": "expo start --web",
     "game": "node scripts/build-game.mjs",
     "postinstall": "node scripts/build-game.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/syncMerge.test.mjs"
   },
   "private": true
 }
