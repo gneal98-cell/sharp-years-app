@@ -9,9 +9,11 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import GAME_HTML from './src/gameHtml';
+import { nudgeCloud, onCloudChange, readCloud, writeCloud } from './src/cloudSync';
 import { buy, initPurchases, onPremiumChange, restore } from './src/purchases';
 import { sendTestReminder, syncReminders } from './src/reminders';
 import { GameState } from './src/state';
+import { merge, parse, Progress, sameProgress } from './src/syncMerge';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -45,8 +47,15 @@ export default function App() {
       ]);
       const prem = rc.prem ?? storedPrem === '1';
       if (rc.prem != null) AsyncStorage.setItem(PREM_KEY, rc.prem ? '1' : '0');
-      setBoot({ state, prem, prices: rc.prices });
-      if (state) syncReminders(JSON.parse(state)).catch(() => {});
+      // Bring in progress from the player's other Apple devices (iOS only; nothing happens on Android).
+      const local = parse(state);
+      const combined = merge(local, readCloud());
+      const progress = combined ? writeCloud(combined) : null;
+      const merged = progress ? JSON.stringify(progress) : null;
+      if (progress && merged && !sameProgress(local, progress)) AsyncStorage.setItem(STATE_KEY, merged);
+      if (progress) latest.current = progress as GameState;
+      setBoot({ state: merged, prem, prices: rc.prices });
+      if (progress) syncReminders(progress as GameState).catch(() => {});
     })().catch(() => setBoot({ state: null, prem: false, prices: null }));
   }, []);
 
@@ -57,6 +66,40 @@ export default function App() {
   }, []);
 
   const inject = useCallback((js: string) => web.current?.injectJavaScript(`${js};true;`), []);
+
+  // Saves progress on the device, plans reminders, and shows it in the game if the game doesn't have it yet.
+  const keep = useCallback(
+    (p: Progress, shown: Progress | null) => {
+      latest.current = p as GameState;
+      AsyncStorage.setItem(STATE_KEY, JSON.stringify(p));
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => syncReminders(p as GameState).catch(() => {}), 800);
+      if (!sameProgress(p, shown)) inject(`window.syState && window.syState(${JSON.stringify(p)})`);
+    },
+    [inject]
+  );
+
+  // Another iPhone or iPad on the same Apple ID changed the progress: merge it in.
+  useEffect(() => {
+    if (!boot) return;
+    const pull = (remote: Progress | null) => {
+      const cur = latest.current as Progress | null;
+      const merged = merge(cur, remote);
+      if (!merged || sameProgress(merged, cur)) return;
+      keep(writeCloud(merged), cur);
+    };
+    const off = onCloudChange(pull);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') {
+        nudgeCloud();
+        pull(readCloud());
+      }
+    });
+    return () => {
+      off();
+      sub.remove();
+    };
+  }, [boot, keep]);
 
   const setPremium = useCallback(
     (prem: boolean, message?: string) => {
@@ -100,10 +143,9 @@ export default function App() {
       switch (m.type) {
         case 'ready':
         case 'save': {
-          latest.current = m.state;
-          AsyncStorage.setItem(STATE_KEY, JSON.stringify(m.state));
-          if (timer.current) clearTimeout(timer.current);
-          timer.current = setTimeout(() => syncReminders(m.state).catch(() => {}), 800);
+          // The game's copy leads; anything it is missing from the other device is merged back in.
+          const shown = m.state as Progress;
+          keep(writeCloud(merge(shown, latest.current as Progress | null) ?? shown), shown);
           if (m.type === 'ready') SplashScreen.hideAsync().catch(() => {});
           break;
         }
@@ -148,7 +190,7 @@ export default function App() {
           break;
       }
     },
-    [setPremium]
+    [setPremium, keep]
   );
 
   if (!boot) return null;

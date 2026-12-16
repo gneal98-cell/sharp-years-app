@@ -176,7 +176,10 @@ const TEST_CODE='SYTEST-4719',TEST_END=new Date(2027,0,31,23,59,59).getTime(),te
 if(testerOn())S.prem=true;
 if(S.set.rem===undefined)S.set.rem='17';
 S.lvl=Object.assign({spot:1,math:1,pairs:1,words:1,seq:1,color:1},S.lvl);S.lvd=Object.assign({},S.lvl,S.lvd||{});
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}post({type:'save',state:S})};
+// setU and lvu record when settings and each game's level last changed, so iCloud sync can tell which device's choice is newer.
+let lastSet=JSON.stringify(S.set),lastLvl={...S.lvl};
+const stamp=()=>{const st=JSON.stringify(S.set),now=Date.now();if(st!==lastSet){lastSet=st;S.setU=now}for(const g in S.lvl)if(S.lvl[g]!==lastLvl[g]){S.lvu=S.lvu||{};S.lvu[g]=now}lastLvl={...S.lvl}};
+const save=()=>{stamp();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}post({type:'save',state:S})};
 const pad=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dstr(new Date()),doneToday=()=>S.days[today()]||[];
 const rnd=n=>Math.floor(Math.random()*n);
@@ -343,6 +346,10 @@ function vPremium(limit,msg){
  if($('#rst'))$('#rst').onclick=()=>{$('#rst').textContent='Checking…';post({type:'restore'})};
  main.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();post({type:'open',url:a.dataset.url})});
 }
+// Progress from iCloud (another of the player's devices), already merged by the app. Premium and text size stay as they are here.
+window.syState=s=>{try{if(!s||typeof s!=='object')return;const p=S.prem,ts=S.tst,z=S.set.size;Object.assign(S,s);S.prem=p;if(ts===undefined)delete S.tst;else S.tst=ts;S.set=Object.assign({},S.set);if(z)S.set.size=z;
+ S.lvl=Object.assign({spot:1,math:1,pairs:1,words:1,seq:1,color:1},S.lvl);S.lvd=Object.assign({},S.lvl,S.lvd||{});S.tro=S.tro||{};lastSet=JSON.stringify(S.set);lastLvl={...S.lvl};applySize();
+ if(!W&&!document.body.classList.contains('ingame')&&!document.querySelector('.ov'))go(document.querySelector('.tabs [aria-current]')?.dataset.v||'today')}catch(e){}};
 window.syPremium=(on,msg)=>{S.prem=!!on||testerOn();save();if(!W&&document.querySelector('.tabs [aria-current]')?.dataset.v==='premium')vPremium(false,msg)};
 function go(v,flag){post({type:'ui',tabs:true});clearT();onKey=onKeyUp=null;document.body.classList.remove('ingame');W=null;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({today:vToday,progress:vProgress,trophies:vTrophies,premium:vPremium})[v](flag);scrollTo(0,0)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -379,7 +386,7 @@ function finish(g,score,of,up){
  if(new Date().getHours()<9)S.early=true;
  S.days[t]=S.days[t]||[];if(!S.days[t].includes(g))S.days[t].push(g);
  const prev=S.hist.find(h=>h.g===g),r=score/of,imp=!!prev&&r>prev.s/prev.o&&old>=(prev.lv||1),pb=imp&&!S.hist.some(h=>h.g===g&&h.s/h.o>=r);
- S.games=(S.games||S.hist.length)+1;S.hist.unshift({d:t,g,s:score,o:of,lv:old});S.hist=S.hist.slice(0,200);
+ S.games=(S.games||S.hist.length)+1;S.hist.unshift({d:t,g,s:score,o:of,lv:old,ts:Date.now()});S.hist=S.hist.slice(0,200);
  const nw=checkT();
  if(!S.rated&&doneToday().length>=4&&Object.values(S.days).filter(x=>x.length>=4).length>=3){S.rated=1;if(NV)setTimeout(()=>post({type:'rate'}),2500)}
  save();
@@ -674,7 +681,7 @@ function openSettings(focus){let armed=false;const ov=document.createElement('di
   ov.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{S.set.ss=b.dataset.ss==='1';save();draw()});
   ov.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();post({type:'open',url:a.dataset.url})});
   if(ov.querySelector('#pv1'))ov.querySelector('#pv1').onclick=()=>NV?(post({type:'testNotif',body:remMsg(false)}),ov.querySelector('#pv1').textContent='Test sent: arrives in 5 seconds'):notifPreview(false);if(ov.querySelector('#pv2'))ov.querySelector('#pv2').onclick=()=>notifPreview(true);
-  ov.querySelector('#rs').onclick=()=>{if(!armed){armed=true;return draw()}S.lvl={spot:1,math:1,pairs:1,words:1,seq:1,color:1};S.lvd={...S.lvl};S.hist=[];S.days={};S.tro={};S.games=0;S.early=S.back=false;S.bonus=null;S.pin=null;S.bo=null;save();ov.remove();go('today')};
+  ov.querySelector('#rs').onclick=()=>{if(!armed){armed=true;return draw()}S.lvl={spot:1,math:1,pairs:1,words:1,seq:1,color:1};S.lvd={...S.lvl};S.hist=[];S.days={};S.tro={};S.games=0;S.early=S.back=false;S.bonus=null;S.pin=null;S.bo=null;S.rs=Date.now();save();ov.remove();go('today')};
   ov.querySelector('#cl').onclick=()=>{ov.remove();if(!W)go(document.querySelector('.tabs [aria-current]')?.dataset.v||'today')}};
  draw();ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov);if(focus==='rem')ov.querySelector('#remset').scrollIntoView({block:'center'})}
 
