@@ -390,6 +390,7 @@ function finish(g,score,of,up){
  const nw=checkT();
  if(!S.rated&&doneToday().length>=4&&Object.values(S.days).filter(x=>x.length>=4).length>=3){S.rated=1;if(NV)setTimeout(()=>post({type:'rate'}),2500)}
  save();
+ if(NV&&NV.platform==='ios')setTimeout(()=>post({type:'att'}),1800);
  const d=doneToday(),next=W&&W.wk?todayOrder().find(x=>!d.includes(x)):null;
  const lm=up>0?`Level ${old} → ${S.lvl[g]}. Next time will be a little harder.`:up<0&&old>1?`Level ${old} → ${S.lvl[g]}. We’ll ease off a little next time.`:`Staying at level ${S.lvl[g]}, a good level to practise.`;
  $('#step').textContent='Finished';

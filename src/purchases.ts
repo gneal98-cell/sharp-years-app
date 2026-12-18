@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import Purchases, { CustomerInfo, PurchasesOffering } from 'react-native-purchases';
+import { linkAdAttribution } from './tracking';
 
 // RevenueCat public SDK keys (safe to ship in the app). Set them in eas.json → build.production.env.
 const API_KEY = Platform.select({
@@ -21,6 +22,8 @@ export async function initPurchases(): Promise<{ prem: boolean | null; prices: {
     ready = true;
     // Lets RevenueCat credit subscribers to the Apple Search Ads keyword that brought them.
     if (Platform.OS === 'ios') Purchases.enableAdServicesAttributionTokenCollection().catch(() => {});
+    // Lets RevenueCat tell Meta which Facebook or Instagram ad led to a trial or subscription.
+    linkAdAttribution();
     const [info, offerings] = await Promise.all([Purchases.getCustomerInfo(), Purchases.getOfferings()]);
     offering = offerings.current;
     const m = offering?.monthly?.product.priceString;
