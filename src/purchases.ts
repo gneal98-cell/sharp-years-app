@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import Purchases, { CustomerInfo, PurchasesOffering } from 'react-native-purchases';
+import Purchases, { CustomerInfo, PurchasesOffering, PurchasesStoreProduct } from 'react-native-purchases';
 import { linkAdAttribution } from './tracking';
 
 // RevenueCat public SDK keys (safe to ship in the app). Set them in eas.json → build.production.env.
@@ -12,10 +12,39 @@ export const ENTITLEMENT = 'premium';
 let ready = false;
 let offering: PurchasesOffering | null = null;
 
+/** Store prices for the paywall. t is the yearly plan's free-trial length in days, or null when this player gets no trial. */
+export type Prices = { m: string; y: string; t: number | null };
+
 export const isConfigured = () => ready;
+
+const toDays = (unit: string, n: number) => (unit === 'DAY' ? n : unit === 'WEEK' ? n * 7 : null);
+
+// The free trial is set up in the stores (App Store Connect introductory offer, Google Play base plan offer),
+// so the paywall only promises one when the store says this player will get it.
+async function trialDays(p: PurchasesStoreProduct | undefined): Promise<number | null> {
+  if (!p) return null;
+  try {
+    if (Platform.OS === 'android') {
+      // Google Play only lists offers the player is eligible for, and RevenueCat buys the default one.
+      const f = p.defaultOption?.freePhase?.billingPeriod;
+      return f ? toDays(f.unit, f.value) : null;
+    }
+    const i = p.introPrice;
+    if (!i || i.price !== 0) return null;
+    // Apple gives the trial once per subscription group; show it only when Apple confirms this player can have it.
+    const e = await Promise.race([
+      Purchases.checkTrialOrIntroductoryPriceEligibility([p.identifier]),
+      new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+    ]);
+    const ok = e?.[p.identifier]?.status === Purchases.INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
+    return ok ? toDays(i.periodUnit, i.periodNumberOfUnits * Math.max(1, i.cycles)) : null;
+  } catch {
+    return null;
+  }
+}
 const active = (info: CustomerInfo) => info.entitlements.active[ENTITLEMENT] !== undefined;
 
-export async function initPurchases(): Promise<{ prem: boolean | null; prices: { m: string; y: string } | null }> {
+export async function initPurchases(): Promise<{ prem: boolean | null; prices: Prices | null }> {
   if (!API_KEY) return { prem: null, prices: null };
   try {
     Purchases.configure({ apiKey: API_KEY });
@@ -28,7 +57,8 @@ export async function initPurchases(): Promise<{ prem: boolean | null; prices: {
     offering = offerings.current;
     const m = offering?.monthly?.product.priceString;
     const y = offering?.annual?.product.priceString;
-    return { prem: active(info), prices: m && y ? { m, y } : null };
+    const t = await trialDays(offering?.annual?.product);
+    return { prem: active(info), prices: m && y ? { m, y, t } : null };
   } catch {
     return { prem: null, prices: null };
   }

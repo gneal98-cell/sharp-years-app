@@ -104,7 +104,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:.6rem .4rem;border-botto
 .plan{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:1.1rem;text-align:left;display:grid;gap:.15rem}
 .plan.sel{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}
 .plan b{font-size:2rem}.plan small{color:var(--muted)}.plan em{position:absolute;top:-.8rem;right:.8rem;font:700 .8rem Lexend,sans-serif;font-style:normal;background:var(--coral);color:#2a0c03;padding:.15rem .6rem;border-radius:99px}
-.perks{padding-left:1.2rem;margin:0 0 1.2rem}.perks li{margin:.35rem 0}
+.trl{margin:-.2rem 0 1rem;font-weight:700}.perks{padding-left:1.2rem;margin:0 0 1.2rem}.perks li{margin:.35rem 0}
 .ov{position:fixed;inset:0;background:rgba(5,10,30,.55);display:grid;place-items:center;padding:1rem;z-index:9}
 .sheet{background:var(--card);border-radius:24px;padding:1.4rem;width:min(520px,100%);display:grid;gap:1rem;max-height:calc(100svh - 2rem);overflow-y:auto;overscroll-behavior:contain}
 .seg{display:flex;gap:.5rem;flex-wrap:wrap}.seg button{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700}
@@ -333,15 +333,19 @@ function vProgress(){
 }
 let plan='y';
 function vPremium(limit,msg){
- const pr=(NV&&NV.prices)||{m:'$3.99',y:'$29.99'},store=NV&&NV.platform==='android'?'Google Play':'Apple ID';
+ // pr.t: days free on the yearly plan, only when the store says this player gets a trial (the web preview shows the planned 7 days).
+ const pr=(NV&&NV.prices)||{m:'$3.99',y:'$29.99',t:NV?null:7},store=NV&&NV.platform==='android'?'Google Play':'Apple ID',td=S.prem?null:pr.t;
  main.innerHTML=`<h1>Sharp Years Premium</h1>${limit?'<p class="flag">You’ve played your 2 free games for today. Premium opens all six games, every day.</p>':''}${S.prem?`<p class="flag ok">Premium is on${NV?'':' (demo)'}. Thank you!</p>`:''}${msg?`<p class="flag">${msg}</p>`:''}
- <div class="plans"><button class="plan${plan==='m'?' sel':''}" data-p="m"><span>Monthly</span><b>${pr.m}</b><small>per month</small></button><button class="plan${plan==='y'?' sel':''}" data-p="y"><em>Save 37%</em><span>Yearly</span><b>${pr.y}</b><small>per year</small></button></div>
- <ul class="perks"><li>All six games, every day</li><li>Levels that adjust to you in every game</li><li>Your full progress history</li><li>Cancel anytime</li></ul>
+ <div class="plans"><button class="plan${plan==='m'?' sel':''}" data-p="m"><span>Monthly</span><b>${pr.m}</b><small>per month</small></button><button class="plan${plan==='y'?' sel':''}" data-p="y"><em>Save 37%</em><span>Yearly</span><b>${pr.y}</b><small>per year</small>${td?`<small>${td} days free first</small>`:''}</button></div>
+ ${td?`<p class="trl" id="trl"></p>`:''}<ul class="perks"><li>All six games, every day</li><li>Levels that adjust to you in every game</li><li>Your full progress history</li><li>Cancel anytime</li></ul>
  ${NV?(S.prem?'':`<button class="btn big" id="buy">Start Premium</button>`)+`<button class="btn ghost" id="rst" style="width:100%;margin-top:.7rem">Restore purchases</button>
- <p class="fine">Payment is charged to your ${store} account. The subscription renews automatically at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your ${store} account settings.</p>
+ <p class="fine">${td?`The yearly plan starts with a ${td}-day free trial. Your ${store} account is charged ${pr.y} when the trial ends, unless you cancel at least 24 hours before it ends. `:''}Payment is charged to your ${store} account. The subscription renews automatically at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your ${store} account settings.</p>
  <p class="fine"><a href="#" data-url="https://sharpyearsapp.com/terms.html">Terms of Use</a> · <a href="#" data-url="https://sharpyearsapp.com/privacy.html">Privacy Policy</a></p>`
  :`<button class="btn big" id="buy">${S.prem?'Turn off Premium (demo)':'Start Premium'}</button><p class="fine">Prototype: no payment is taken. In the store version, this button opens Apple or Google checkout.</p>`}<p class="fine disc">${DISC}</p>`;
- main.querySelectorAll('.plan').forEach(p=>p.onclick=()=>{plan=p.dataset.p;main.querySelectorAll('.plan').forEach(x=>x.classList.toggle('sel',x===p))});
+ // The button and the line under the plans say what the chosen plan costs, and when.
+ const upd=()=>{const t=td&&plan==='y';if($('#trl'))$('#trl').textContent=t?`${td} days free, then ${pr.y} a year. Cancel anytime.`:plan==='y'?`${pr.y} a year. Cancel anytime.`:`${pr.m} a month. Cancel anytime.`;if($('#buy')&&!S.prem)$('#buy').textContent=t?`Start ${td}-day free trial`:'Start Premium'};
+ main.querySelectorAll('.plan').forEach(p=>p.onclick=()=>{plan=p.dataset.p;main.querySelectorAll('.plan').forEach(x=>x.classList.toggle('sel',x===p));upd()});
+ upd();
  if($('#buy'))$('#buy').onclick=()=>{if(NV){$('#buy').disabled=true;$('#buy').textContent='Opening checkout…';post({type:'buy',plan})}else{S.prem=!S.prem;save();vPremium(false)}};
  if($('#rst'))$('#rst').onclick=()=>{$('#rst').textContent='Checking…';post({type:'restore'})};
  main.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();post({type:'open',url:a.dataset.url})});
