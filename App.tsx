@@ -10,9 +10,10 @@ import { View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import GAME_HTML from './src/gameHtml';
 import { nudgeCloud, onCloudChange, readCloud, writeCloud } from './src/cloudSync';
-import { buy, initPurchases, onPremiumChange, restore } from './src/purchases';
+import { buy, initPurchases, isConfigured, onPremiumChange, restore } from './src/purchases';
 import { sendTestReminder, syncReminders } from './src/reminders';
 import { GameState } from './src/state';
+import { askTrackingOnce } from './src/tracking';
 import { merge, parse, Progress, sameProgress } from './src/syncMerge';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -181,6 +182,10 @@ export default function App() {
           break;
         case 'exit':
           BackHandler.exitApp();
+          break;
+        case 'att':
+          // A game was just finished: ask Apple's tracking question if it hasn't been answered yet.
+          askTrackingOnce(isConfigured());
           break;
         case 'rate':
           // Asks the store for its own rating prompt; the store decides whether to show it.

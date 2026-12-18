@@ -32,8 +32,7 @@
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "com.google.android.gms.permission.AD_ID"
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "plugins": [
@@ -52,7 +51,26 @@
           "color": "#1f4fd1"
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "react-native-fbsdk-next",
+        {
+          "appID": "1782909772805370",
+          "clientToken": "7b05a2f15a7f4a6abbe216333f9af20e",
+          "displayName": "Sharp Years",
+          "scheme": "fb1782909772805370",
+          "isAutoInitEnabled": true,
+          "autoLogAppEventsEnabled": true,
+          "advertiserIDCollectionEnabled": true,
+          "iosUserTrackingPermission": "This lets Sharp Years see which of our Facebook and Instagram ads brought you here, so we stop paying for ads that do not work. Sharp Years never shows ads."
+        }
+      ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "This lets Sharp Years see which of our Facebook and Instagram ads brought you here, so we stop paying for ads that do not work. Sharp Years never shows ads."
+        }
+      ]
     ],
     "extra": {
       "eas": {
