@@ -10,7 +10,7 @@ import { View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import GAME_HTML from './src/gameHtml';
 import { nudgeCloud, onCloudChange, readCloud, writeCloud } from './src/cloudSync';
-import { buy, initPurchases, isConfigured, onPremiumChange, restore } from './src/purchases';
+import { buy, initPurchases, isConfigured, onPremiumChange, type Prices, restore } from './src/purchases';
 import { sendTestReminder, syncReminders } from './src/reminders';
 import { GameState } from './src/state';
 import { askTrackingOnce } from './src/tracking';
@@ -23,7 +23,7 @@ const PREM_KEY = 'sy_prem_v1';
 // Pages the game may link to; they open in the phone's browser.
 const LINK_HOSTS = ['sharpyearsapp.com', 'www.sharpyearsapp.com'];
 
-type Boot = { state: string | null; prem: boolean; prices: { m: string; y: string } | null };
+type Boot = { state: string | null; prem: boolean; prices: Prices | null };
 
 export default function App() {
   const scheme = useColorScheme();
